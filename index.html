@@ -4,7 +4,14 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,doc,collection,onSnapshot,runTransaction,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-const config = { apiKey:'REMPLACER', authDomain:'REMPLACER', projectId:'REMPLACER', appId:'REMPLACER' };
+const config = {
+  "apiKey": "AIzaSyBkWq1WOC8R1oxlkc5MG5CEOO_85fF3-kg",
+  "authDomain": "bingo-c4c0d.firebaseapp.com",
+  "projectId": "bingo-c4c0d",
+  "storageBucket": "bingo-c4c0d.firebasestorage.app",
+  "messagingSenderId": "915052461318",
+  "appId": "1:915052461318:web:59b286fa1b2d0655877287"
+};
 const $=id=>document.getElementById(id); let uid,me,items=[],players=[],selected,busy=false;const lines=[...Array.from({length:5},(_,i)=>Array.from({length:5},(_,j)=>i*5+j)),...Array.from({length:5},(_,i)=>Array.from({length:5},(_,j)=>j*5+i)),[0,6,12,18,24],[4,8,12,16,20]];const hasBingo=p=>lines.some(l=>l.every(i=>i<items.length&&p.checks?.includes(i)));function fail(e){$('status').textContent=e.message||String(e)}function item(parent,text,sub){const el=document.createElement('div');el.className='item';el.textContent=text;if(sub){const s=document.createElement('small');s.style.display='block';s.textContent=sub;el.append(s)}parent.append(el)}
 try{if(config.apiKey==='REMPLACER')throw Error('Configuration Firebase à compléter.');const db=getFirestore(initializeApp(config));const auth=getAuth();uid=(await signInAnonymously(auth)).user.uid;const board=doc(db,'event','board'),player=doc(db,'players',uid);$('status').textContent='';
 function render(){if(!me)return;$('who').textContent=me.name;$('login').hidden=true;$('app').hidden=false;const checks=me.checks||[];$('progress').textContent=`${checks.length}/25${hasBingo(me)?' · BINGO !':''}`;$('grid').replaceChildren();for(let i=0;i<25;i++){const b=document.createElement('button');b.className='cell'+(checks.includes(i)?' checked':'');b.textContent=items[i]||'—';b.disabled=!items[i];b.onclick=()=>{selected=i;$('caseTitle').textContent=items[i];$('anecdote').value=me.notes?.[i]?.text||'';$('pass').hidden=checks.includes(i);$('validate').textContent=checks.includes(i)?'Enregistrer':'Valider';$('cancel').textContent=checks.includes(i)?'Décocher':'Annuler';$('modal').showModal()};$('grid').append(b)}$('list').replaceChildren();items.forEach((v,i)=>item($('list'),v,i>=25?'Réserve':''));$('scores').replaceChildren();[...players].sort((a,b)=>(b.checks?.length||0)-(a.checks?.length||0)).forEach(p=>item($('scores'),`${p.name} · ${p.checks?.length||0}/25${hasBingo(p)?' · BINGO !':''}`));$('notes').replaceChildren();players.flatMap(p=>Object.entries(p.notes||{}).map(([i,n])=>({...n,name:p.name,case:items[i]}))).filter(n=>n.text).sort((a,b)=>b.time-a.time).forEach(n=>item($('notes'),`${n.case}\n${n.text}`,`${n.name} · ${new Date(n.time).toLocaleString('fr-FR')}`));}
